@@ -80,7 +80,7 @@
 
     const clone = (o) => JSON.parse(JSON.stringify(o));
     const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[c]));
-    const fmtINR = (n) => `${Number(n) > 0 ? "+" : ""}₹${Number(n || 0).toLocaleString("en-IN", { maximumFractionDigits: 2 })}`;
+    const fmtINR = (n) => `${Number(n) > 0 ? "+" : ""}INR ${Number(n || 0).toLocaleString("en-IN", { maximumFractionDigits: 2 })}`;
     const estQty = (s) => Number(s.lots || 1) * Number(s.lot_size_override || INDEX_LOT_HINTS[s.index] || 50);
     const fmtTime = (iso) => {
         try {
@@ -324,8 +324,8 @@
                 </div>
                 <div class="kpi">
                     <div class="kpi-label">Daily Loss Budget</div>
-                    <div class="kpi-value">₹${(sum ? sum.remaining_loss_budget : riskCap).toLocaleString("en-IN")}</div>
-                    <div class="kpi-sub">${sum ? `${lossPct}% of ₹${Math.abs(sum.daily_loss_cap).toLocaleString("en-IN")} cap used` : `Cap ₹${riskCap.toLocaleString("en-IN")} · 15:15 exit`}</div>
+                    <div class="kpi-value">INR ${(sum ? sum.remaining_loss_budget : riskCap).toLocaleString("en-IN")}</div>
+                    <div class="kpi-sub">${sum ? `${lossPct}% of INR ${Math.abs(sum.daily_loss_cap).toLocaleString("en-IN")} cap used` : `Cap INR ${riskCap.toLocaleString("en-IN")} · 15:15 exit`}</div>
                     <div class="loss-meter"><div class="loss-fill ${lossCls}" style="width:${Math.min(100, lossPct)}%"></div></div>
                 </div>
             </section>
@@ -468,14 +468,14 @@
                 </div>
                 <div class="kpi">
                     <div class="kpi-label">Daily Loss Limit</div>
-                    <div class="kpi-value ${lossPct >= 80 ? "neg" : ""}">₹${Number(sum.remaining_loss_budget || 0).toLocaleString("en-IN")}</div>
-                    <div class="kpi-sub">${lossPct}% used of ₹${Math.abs(Number(sum.daily_loss_cap || 0)).toLocaleString("en-IN")} cap</div>
+                    <div class="kpi-value ${lossPct >= 80 ? "neg" : ""}">INR ${Number(sum.remaining_loss_budget || 0).toLocaleString("en-IN")}</div>
+                    <div class="kpi-sub">${lossPct}% used of INR ${Math.abs(Number(sum.daily_loss_cap || 0)).toLocaleString("en-IN")} cap</div>
                     <div class="loss-meter"><div class="loss-fill ${lossCls}" style="width:${Math.min(100, lossPct)}%"></div></div>
                 </div>
                 <div class="kpi">
                     <div class="kpi-label">Groww Free Margin</div>
-                    <div class="kpi-value">₹${Number(broker.margin?.option_buy_balance_available || 0).toLocaleString("en-IN", { maximumFractionDigits: 0 })}</div>
-                    <div class="kpi-sub">Used ₹${Number(broker.margin?.net_fno_margin_used || 0).toLocaleString("en-IN", { maximumFractionDigits: 0 })} · Cash ₹${Number(broker.margin?.clear_cash || 0).toLocaleString("en-IN", { maximumFractionDigits: 0 })}</div>
+                    <div class="kpi-value">INR ${Number(broker.margin?.option_buy_balance_available || 0).toLocaleString("en-IN", { maximumFractionDigits: 0 })}</div>
+                    <div class="kpi-sub">Used INR ${Number(broker.margin?.net_fno_margin_used || 0).toLocaleString("en-IN", { maximumFractionDigits: 0 })} · Cash INR ${Number(broker.margin?.clear_cash || 0).toLocaleString("en-IN", { maximumFractionDigits: 0 })}</div>
                 </div>
                 <div class="kpi">
                     <div class="kpi-label">Win / Loss Breakdown</div>
@@ -505,10 +505,10 @@
                                 <span class="tag ${p.paper ? "" : "tag-live"}">${p.paper ? "PAPER" : "LIVE"}</span>
                             </div>
                             <div class="pos-grid">
-                                <div class="pos-stat"><span class="pos-stat-lbl">Entry / LTP</span><span class="pos-stat-val">₹${Number(p.entry_premium).toFixed(2)} → ${p.current_ltp !== null ? `₹${Number(p.current_ltp).toFixed(2)}` : "--"}</span></div>
+                                <div class="pos-stat"><span class="pos-stat-lbl">Entry / LTP</span><span class="pos-stat-val">INR ${Number(p.entry_premium).toFixed(2)} → ${p.current_ltp !== null ? `INR ${Number(p.current_ltp).toFixed(2)}` : "--"}</span></div>
                                 <div class="pos-stat"><span class="pos-stat-lbl">Unrealized P&amp;L</span><span class="pos-stat-val ${upnl === null ? "" : upnl >= 0 ? "pos" : "neg"}">${upnl !== null ? fmtINR(upnl) : "--"}</span></div>
-                                <div class="pos-stat"><span class="pos-stat-lbl">Stop Loss</span><span class="pos-stat-val neg">₹${Number(p.option_sl).toFixed(2)}</span></div>
-                                <div class="pos-stat"><span class="pos-stat-lbl">Target (1:2)</span><span class="pos-stat-val pos">₹${Number(p.option_target).toFixed(2)}</span></div>
+                                <div class="pos-stat"><span class="pos-stat-lbl">Stop Loss</span><span class="pos-stat-val neg">INR ${Number(p.option_sl).toFixed(2)}</span></div>
+                                <div class="pos-stat"><span class="pos-stat-lbl">Target (1:2)</span><span class="pos-stat-val pos">INR ${Number(p.option_target).toFixed(2)}</span></div>
                             </div>
                             <div class="hint mono">Entry ID: ${esc(p.entry_order_id)} · SL ID: ${esc(p.sl_order_id || "software-SL")} · Entered ${esc(fmtTime(p.entry_time))}</div>
                         </div>
@@ -537,7 +537,7 @@
                                         <td class="mono">${s.opening_range ? `${s.opening_range.low}–${s.opening_range.high} <div class="hint">${s.opening_range.width_pct}%${s.opening_range.filtered_out ? " (SKIP)" : ""}</div>` : '<span class="hint">Waiting 09:30</span>'}</td>
                                         <td class="mono">${s.trades_today}/${s.max_trades_per_day}</td>
                                         <td class="mono ${s.realized_pnl > 0 ? "pos" : s.realized_pnl < 0 ? "neg" : ""}" style="font-weight:700;">${fmtINR(s.realized_pnl)}</td>
-                                        <td class="mono">₹${Number(s.remaining_loss_budget).toLocaleString("en-IN")}<div class="hint">of ₹${Math.abs(Number(s.daily_max_loss)).toLocaleString("en-IN")} (${s.loss_used_pct}%)</div></td>
+                                        <td class="mono">INR ${Number(s.remaining_loss_budget).toLocaleString("en-IN")}<div class="hint">of INR ${Math.abs(Number(s.daily_max_loss)).toLocaleString("en-IN")} (${s.loss_used_pct}%)</div></td>
                                     </tr>
                                 `).join("") : '<tr><td colspan="5" class="empty">No strategy states loaded yet.</td></tr>'}
                             </tbody>
@@ -561,7 +561,7 @@
                                         <td class="mono">${esc(o.trading_symbol)}<div class="hint">${esc(o.order_id)}</div></td>
                                         <td class="mono">${esc(o.transaction_type)} ${esc(o.order_type)}<div class="hint">${esc(o.product)}</div></td>
                                         <td class="mono">${o.filled_quantity}/${o.quantity}</td>
-                                        <td class="mono">${o.average_fill_price ? `₹${o.average_fill_price}` : (o.price ? `₹${o.price}` : "MKT")}${o.trigger_price ? `<div class="hint">Trig ₹${o.trigger_price}</div>` : ""}</td>
+                                        <td class="mono">${o.average_fill_price ? `INR ${o.average_fill_price}` : (o.price ? `INR ${o.price}` : "MKT")}${o.trigger_price ? `<div class="hint">Trig INR ${o.trigger_price}</div>` : ""}</td>
                                         <td><span class="tag ${statusTagClass(o.order_status)}">${esc(o.order_status)}</span>${o.remark ? `<div class="hint">${esc(o.remark)}</div>` : ""}</td>
                                     </tr>
                                 `).join("") : '<tr><td colspan="5" class="empty">No Groww F&amp;O orders today.</td></tr>'}
@@ -576,7 +576,7 @@
                     <div class="card-head">
                         <div>
                             <h2 class="card-title">Completed Trades &amp; Realized P&amp;L</h2>
-                            <p class="card-sub">Closed trades with entry/exit premiums, net ₹ P&amp;L, and exit trigger.</p>
+                            <p class="card-sub">Closed trades with entry/exit premiums, net INR P&amp;L, and exit trigger.</p>
                         </div>
                         <span class="tag">${filtTrades.length}</span>
                     </div>
@@ -588,7 +588,7 @@
                                     <tr>
                                         <td class="mono">${esc(t.trading_symbol)}<div class="hint">${esc(t.strategy_id)} · ${t.paper ? "PAPER" : "LIVE"}</div></td>
                                         <td class="mono">${esc(t.quantity)}</td>
-                                        <td class="mono">₹${Number(t.entry_premium || 0).toFixed(2)} → ₹${Number(t.exit_premium || 0).toFixed(2)}</td>
+                                        <td class="mono">INR ${Number(t.entry_premium || 0).toFixed(2)} → INR ${Number(t.exit_premium || 0).toFixed(2)}</td>
                                         <td class="mono ${Number(t.pnl) >= 0 ? "pos" : "neg"}" style="font-weight:700;">${fmtINR(t.pnl)}</td>
                                         <td><span class="tag">${esc(t.exit_reason)}</span><div class="hint">${esc(fmtTime(t.exit_time))}</div></td>
                                     </tr>
@@ -746,7 +746,7 @@
                         ${fld("min_range_pct", "Min ORB %", `<input id="cfg_min_range_pct" name="param.min_range_pct" type="number" min="0" max="10" step="0.05" value="${esc(d.params.min_range_pct)}">`, "", true)}
                         ${fld("max_range_pct", "Max ORB %", `<input id="cfg_max_range_pct" name="param.max_range_pct" type="number" min="0.1" max="20" step="0.1" value="${esc(d.params.max_range_pct)}">`, "", true)}
                         ${fld("max_trades_per_day", "Max Trades / Day", `<input id="cfg_max_trades_per_day" name="param.max_trades_per_day" type="number" min="1" max="10" value="${esc(d.params.max_trades_per_day)}">`, "Max 1 CE + 1 PE", true)}
-                        ${fld("daily_max_loss", "Daily Max Loss (₹)", `<input id="cfg_daily_max_loss" name="param.daily_max_loss" type="number" max="0" step="100" value="${esc(d.params.daily_max_loss)}">`, "Negative INR cap", true)}
+                        ${fld("daily_max_loss", "Daily Max Loss (INR)", `<input id="cfg_daily_max_loss" name="param.daily_max_loss" type="number" max="0" step="100" value="${esc(d.params.daily_max_loss)}">`, "Negative INR cap", true)}
                         ${fld("entry_cutoff", "Entry Cutoff (IST)", `<input id="cfg_entry_cutoff" name="param.entry_cutoff" type="text" value="${esc(d.params.entry_cutoff)}">`, "e.g. 14:30", true)}
                         ${fld("square_off_time", "Square-Off (IST)", `<input id="cfg_square_off_time" name="param.square_off_time" type="text" value="${esc(d.params.square_off_time)}">`, "e.g. 15:15", true)}
                     </div>

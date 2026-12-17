@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "groww-algo-trading"
 version = "0.1.0"
-description = "Milestone 1 foundation for a personal Groww Trading API application"
+description = "Personal Groww algo-trading application with ORB and technical analysis"
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [

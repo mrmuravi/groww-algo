@@ -2,8 +2,8 @@
 <html lang="en">
 <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Groww Algo Trading — Milestone 2</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>Groww Algo Trading</title>
     <style>
         :root {
             color-scheme: light;
@@ -11,14 +11,20 @@
             line-height: 1.65;
             color: #0f172a;
             background: #f1f5f9;
+            -webkit-text-size-adjust: 100%;
+            text-size-adjust: 100%;
         }
         * { box-sizing: border-box; }
         body {
             max-width: 980px;
             margin: 0 auto;
-            padding: 2rem 1.25rem 4.5rem;
+            padding: max(2rem, env(safe-area-inset-top, 0px))
+                max(1.25rem, env(safe-area-inset-right, 0px))
+                max(4.5rem, env(safe-area-inset-bottom, 0px))
+                max(1.25rem, env(safe-area-inset-left, 0px));
         }
         main {
+            min-width: 0;
             border: 1px solid #e2e8f0;
             border-radius: 18px;
             background: #ffffff;
@@ -49,6 +55,7 @@
             border: 1px solid rgba(255, 255, 255, 0.16);
         }
         section, footer {
+            min-width: 0;
             padding: 1.75rem 2.5rem;
             border-top: 1px solid #e2e8f0;
         }
@@ -63,9 +70,9 @@
             font-size: 1rem;
             color: #1e293b;
         }
-        p { margin: 0.6rem 0; color: #334155; }
+        p { margin: 0.6rem 0; color: #334155; overflow-wrap: anywhere; }
         ul, ol { margin: 0.6rem 0; padding-left: 1.35rem; color: #334155; }
-        li { margin-bottom: 0.35rem; }
+        li { margin-bottom: 0.35rem; overflow-wrap: anywhere; }
         code, pre { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
         code {
             font-size: 0.88em;
@@ -74,9 +81,13 @@
             background: #f1f5f9;
             color: #3730a3;
             border: 1px solid #e2e8f0;
+            overflow-wrap: anywhere;
         }
         pre {
+            max-width: 100%;
             overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            overscroll-behavior-x: contain;
             padding: 1rem 1.2rem;
             margin: 0.85rem 0;
             border-radius: 12px;
@@ -91,21 +102,33 @@
             background: transparent;
             color: inherit;
             border: none;
+            overflow-wrap: normal;
+            white-space: pre;
+        }
+        .table-scroll {
+            max-width: 100%;
+            margin: 1rem 0;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            overscroll-behavior-x: contain;
+        }
+        .table-scroll:focus-visible {
+            outline: 2px solid #4f46e5;
+            outline-offset: 3px;
         }
         table {
             width: 100%;
             border-collapse: collapse;
-            margin: 1rem 0;
             font-size: 0.92rem;
             border: 1px solid #e2e8f0;
             border-radius: 10px;
-            overflow: hidden;
         }
         th, td {
             text-align: left;
             padding: 0.65rem 0.85rem;
             border-bottom: 1px solid #e2e8f0;
             vertical-align: top;
+            overflow-wrap: anywhere;
         }
         th {
             background: #f8fafc;
@@ -127,24 +150,37 @@
             box-shadow: 0 1px 0 #cbd5e1;
         }
         @media (max-width: 640px) {
-            body { padding: 0.75rem 0.5rem 2.5rem; }
-            header, section, footer { padding: 1.35rem 1.15rem; }
-            header h1 { font-size: 1.45rem; }
-            table { display: block; overflow-x: auto; }
+            body {
+                padding: max(0.75rem, env(safe-area-inset-top, 0px))
+                    max(0.5rem, env(safe-area-inset-right, 0px))
+                    max(2.5rem, env(safe-area-inset-bottom, 0px))
+                    max(0.5rem, env(safe-area-inset-left, 0px));
+            }
+            header, section, footer { padding: 1.15rem 1rem; }
+            header h1 { font-size: 1.4rem; }
+            h2 { font-size: 1.15rem; }
+            pre { padding: 0.8rem; font-size: 0.8rem; }
+            th, td { padding: 0.55rem 0.65rem; }
+            table { min-width: 680px; }
+        }
+        @media (max-width: 380px) {
+            header, section, footer { padding: 1rem 0.8rem; }
+            ul, ol { padding-left: 1.1rem; }
         }
     </style>
 </head>
 <body>
 <main>
     <header>
-        <h1>Groww Algo Trading — Milestone 2</h1>
-        <p>Personal Groww Trading API application combining the Milestone 1 FastAPI foundation with a config-driven, paper-first <strong>Multi-Strategy Index Options Engine</strong> (starting with ORB):</p>
+        <h1>Groww Algo Trading</h1>
+        <p>Personal Groww Trading API application with a FastAPI foundation, a config-driven index-options ORB strategy, and a staged technical-analysis engine:</p>
         <ul>
-            <li>FastAPI liveness (<code>/health/live</code>), database-readiness (<code>/health/ready</code>), and read-only/paper strategy routes (<code>/strategies</code>, <code>/strategies/{id}/state</code>, <code>/strategies/{id}/simulate</code>).</li>
+            <li>FastAPI liveness (<code>/health/live</code>), database-readiness (<code>/health/ready</code>), and strategy configuration/state/simulation routes (<code>/strategies</code>, <code>/strategies/{id}/state</code>, <code>/strategies/{id}/simulate</code>).</li>
             <li>Dedicated folder per strategy under <code>app/strategies/&lt;strategy_name&gt;/</code> (e.g. <code>app/strategies/orb/</code>) orchestrated via <code>app/strategies/registry.py</code> and <code>config/strategies.json</code>.</li>
             <li>Per-strategy activation (<code>enabled</code>), target <code>index</code>, <code>lots</code> (<code>lots × Groww lot_size</code> with optional <code>lot_size_override</code>), and parameter overrides driven by settings.</li>
-            <li>Pydantic settings (<code>SecretStr</code>) with <code>ENABLE_LIVE_ORDERS=false</code> enforced by default, plus <code>growwapi==1.5.0</code> adapter supporting <code>totp</code> &amp; <code>api_key</code> auth and live F&amp;O ATM/ITM strike resolution.</li>
+            <li>Pydantic settings (<code>SecretStr</code>) with live orders disabled by default, plus <code>growwapi==1.5.0</code> adapter supporting <code>totp</code> &amp; <code>api_key</code> auth and F&amp;O contract resolution.</li>
             <li>Isolated per-strategy atomic state files (<code>data/&lt;strategy_id&gt;_state.json</code>) and daily CSV trade logs (<code>data/&lt;strategy_id&gt;_trades_YYYY-MM-DD.csv</code>).</li>
+            <li>Pure RSI, MACD, ATR, ADX/DMI, Supertrend and SMA calculations with per-bar readiness; these indicators are not connected to execution.</li>
         </ul>
     </header>
 
@@ -212,7 +248,7 @@ ssh-keygen -t ed25519 -a 64 -f $keyPath -C "groww-vps"</code></pre>
     </section>
 
     <section>
-        <h2>Milestone 2 — Multi-Strategy Architecture &amp; Index Options ORB</h2>
+        <h2>Milestone 2 — ORB Strategy Baseline (Completed)</h2>
         <p>Each strategy lives in its own folder under <code>app/strategies/&lt;name&gt;/</code> (starting with <code>app/strategies/orb/</code>, based on <a href="docs/orb-strategy-blueprint.md"><code>docs/orb-strategy-blueprint.md</code></a>). Strategies are activated/deactivated and configured in <a href="config/strategies.json"><code>config/strategies.json</code></a> (path controlled by <code>STRATEGIES_CONFIG_FILE</code> in <code>.env</code>). All session clocks run strictly in <code>Asia/Kolkata</code> (IST).</p>
 
         <h3>Strategy setup file (<code>config/strategies.json</code>)</h3>
@@ -241,42 +277,44 @@ ssh-keygen -t ed25519 -a 64 -f $keyPath -C "groww-vps"</code></pre>
   ]
 }</code></pre>
 
-        <table>
-            <thead>
-                <tr>
-                    <th>Parameter / Rule</th>
-                    <th>Default Setting</th>
-                    <th>Behavior</th>
-                </tr>
-            </thead>
-            <tbody>
-                <tr>
-                    <td>Activation &amp; Routing</td>
-                    <td><code>enabled</code>, <code>index</code>, <code>lots</code>, <code>lot_size_override</code></td>
-                    <td>Toggle strategies on/off in <code>config/strategies.json</code>. Supports <code>NIFTY</code>, <code>BANKNIFTY</code>, <code>FINNIFTY</code>, <code>MIDCPNIFTY</code>, <code>SENSEX</code> with quantity = <code>lots × (lot_size_override or Groww lot_size)</code>.</td>
-                </tr>
-                <tr>
-                    <td>Session &amp; ORB Window</td>
-                    <td><code>09:15–09:30 IST</code> (<code>15m</code>), cutoff <code>14:30 IST</code>, square-off <code>15:15 IST</code></td>
-                    <td>Locks <code>OR_HIGH</code> / <code>OR_LOW</code> after the opening range closes; blocks new entries after <code>14:30 IST</code> and forces exit at <code>15:15 IST</code>.</td>
-                </tr>
-                <tr>
-                    <td>Range Width &amp; Entry</td>
-                    <td><code>0.2%–1.5%</code> range, <code>candle_close</code> + <code>1.5x</code> volume (or <code>ltp_buffer</code>)</td>
-                    <td>Skips wide gaps / tight chop; confirms 5-min breakout with volume (auto-bypasses if spot index feed reports <code>0</code> volume) and resolves ATM/ITM <code>CE</code> or <code>PE</code>.</td>
-                </tr>
-                <tr>
-                    <td>Stop-Loss, TSL &amp; Target</td>
-                    <td>Option SL <code>20%</code> + Spot SL (<code>range</code>/<code>midpoint</code>), <code>1:1</code> TSL, <code>1:2</code> TP</td>
-                    <td>Places protective <code>SL_M</code> order after entry (simulated in paper mode), moves SL to breakeven at <code>1:1</code> R:R, and exits at <code>1:2</code> R:R or invalidation.</td>
-                </tr>
-                <tr>
-                    <td>Risk Caps &amp; Isolation</td>
-                    <td>Max <code>1 CE + 1 PE</code> (<code>2</code>/day), Max Loss <code>-2000</code> INR</td>
-                    <td>Duplicate-order lock, daily circuit breaker, and isolated per-strategy <code>data/&lt;id&gt;_state.json</code> + <code>data/&lt;id&gt;_trades_YYYY-MM-DD.csv</code> files.</td>
-                </tr>
-            </tbody>
-        </table>
+        <div class="table-scroll" role="region" aria-label="ORB strategy settings" tabindex="0">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Parameter / Rule</th>
+                        <th>Default Setting</th>
+                        <th>Behavior</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Activation &amp; Routing</td>
+                        <td><code>enabled</code>, <code>index</code>, <code>lots</code>, <code>lot_size_override</code></td>
+                        <td>Toggle strategies on/off in <code>config/strategies.json</code>. Supports <code>NIFTY</code>, <code>BANKNIFTY</code>, <code>FINNIFTY</code>, <code>MIDCPNIFTY</code>, <code>SENSEX</code> with quantity = <code>lots × (lot_size_override or Groww lot_size)</code>.</td>
+                    </tr>
+                    <tr>
+                        <td>Session &amp; ORB Window</td>
+                        <td><code>09:15–09:30 IST</code> (<code>15m</code>), cutoff <code>14:30 IST</code>, square-off <code>15:15 IST</code></td>
+                        <td>Locks <code>OR_HIGH</code> / <code>OR_LOW</code> after the opening range closes; blocks new entries after <code>14:30 IST</code> and forces exit at <code>15:15 IST</code>.</td>
+                    </tr>
+                    <tr>
+                        <td>Range Width &amp; Entry</td>
+                        <td><code>0.2%–1.5%</code> range, <code>candle_close</code> + <code>1.5x</code> volume (or <code>ltp_buffer</code>)</td>
+                        <td>Skips wide gaps / tight chop; confirms 5-min breakout with volume (auto-bypasses if spot index feed reports <code>0</code> volume) and resolves ATM/ITM <code>CE</code> or <code>PE</code>.</td>
+                    </tr>
+                    <tr>
+                        <td>Stop-Loss, TSL &amp; Target</td>
+                        <td>Option SL <code>20%</code> + Spot SL (<code>range</code>/<code>midpoint</code>), <code>1:1</code> TSL, <code>1:2</code> TP</td>
+                        <td>Places protective <code>SL_M</code> order after entry (simulated in paper mode), moves SL to breakeven at <code>1:1</code> R:R, and exits at <code>1:2</code> R:R or invalidation.</td>
+                    </tr>
+                    <tr>
+                        <td>Risk Caps &amp; Isolation</td>
+                        <td>Max <code>1 CE + 1 PE</code> (<code>2</code>/day), Max Loss <code>-2000</code> INR</td>
+                        <td>Duplicate-order lock, daily circuit breaker, and isolated per-strategy <code>data/&lt;id&gt;_state.json</code> + <code>data/&lt;id&gt;_trades_YYYY-MM-DD.csv</code> files.</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
 
         <h3>Run multi-strategy CLI (list, simulate, smoke-test)</h3>
         <pre><code># List configured strategies, active status, index, lots, and merged params
@@ -292,6 +330,21 @@ python -m app.services.strategy_manager --smoke-test
 # Single paper/live evaluation tick across all enabled strategies
 python -m app.services.strategy_manager --once</code></pre>
         <p><strong>Static IPv4 &amp; Market Data Note:</strong> On dual-stack VPS hosts, enable <code>precedence ::ffff:0:0/96  100</code> in <code>/etc/gai.conf</code> so outbound Groww requests consistently use your whitelisted IPv4 address. Groww's Free Tier supports authentication, profile, instrument master (<code>get_all_instruments</code>), margins, positions, and order APIs; live <code>get_ltp</code> and <code>get_historical_candles</code> require an active Groww Market Data API subscription (or an external market-data adapter).</p>
+    </section>
+
+    <section>
+        <h2>Renumbered Milestones</h2>
+        <ol>
+            <li><strong>Foundation and repository audit — complete.</strong> FastAPI, settings, broker adapter and migration scaffolding.</li>
+            <li><strong>ORB strategy baseline — complete.</strong> Config-driven ORB runner, local JSON/CSV state, API and Admin Portal.</li>
+            <li><strong>Technical indicator engine — implemented.</strong> Pure, timeframe-agnostic RSI, MACD, ATR, ADX/DMI, Supertrend and SMA calculations. See <a href="docs/indicator-conventions.md"><code>docs/indicator-conventions.md</code></a>.</li>
+            <li><strong>Session structure and levels — pending.</strong> Add multi-timeframe data validation/alignment, CPR, ORB event classification and SMA200 support/resistance state.</li>
+            <li><strong>Confluence qualification — pending.</strong> Add deterministic regimes, explainable scoring and missing-data/conflict blocks.</li>
+            <li><strong>Read-only API and dashboard — pending.</strong> Expose analysis without execution controls.</li>
+            <li><strong>Replay, paper trading and backtesting — pending.</strong> Add reproducible evaluation and transaction-cost assumptions.</li>
+            <li><strong>Live readiness — gated and not authorized.</strong> Requires a separate security/risk review and deliberate operator approval.</li>
+        </ol>
+        <p>Indicator functions consume ordered finalized bars for one instrument and timeframe. They do not fetch or resample market data, and they are not connected to the ORB runner or broker order path. The current ORB candle input alone does not provide complete multi-timeframe history, session calendars or finalized-bar reconciliation.</p>
     </section>
 
     <section>
@@ -428,8 +481,8 @@ alembic history</code></pre>
         <h2>Security and scope</h2>
         <ul>
             <li>Keep <code>.env</code> and runtime <code>data/</code> files local; <code>.gitignore</code> excludes both. Never commit or log API keys, TOTP secrets, access tokens, or database passwords.</li>
-            <li><code>ENABLE_LIVE_ORDERS</code> defaults to <code>false</code>: <code>GrowwBrokerClient.place_option_order()</code> strictly simulates paper fills and never calls Groww's live order endpoint unless explicitly enabled.</li>
-            <li>No live order-submission HTTP endpoint is exposed on FastAPI; live execution is gated behind explicit runner startup and <code>ENABLE_LIVE_ORDERS=true</code> after paper-trading verification.</li>
+            <li>Live order execution defaults to disabled and is separate from the indicator engine. The runtime mode can be explicitly changed; verify it before starting any strategy runner.</li>
+            <li>No live order-submission HTTP endpoint is exposed on FastAPI; live execution is gated behind explicit runner startup and runtime configuration.</li>
             <li>The initial Alembic revision remains empty while PostgreSQL persistence is deferred; daily state and trade logs are stored atomically per strategy in <code>data/&lt;strategy_id&gt;_state.json</code> and <code>data/&lt;strategy_id&gt;_trades_YYYY-MM-DD.csv</code>.</li>
         </ul>
     </section>

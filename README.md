@@ -1,12 +1,8 @@
-# Groww Algo Trading — Milestone 1
+# Groww Algo Trading
 
-This repository contains the initial application foundation only:
+This repository contains a FastAPI Groww integration, a configurable index-options ORB strategy, and a staged technical-analysis engine. The ORB runner uses local JSON/CSV state and a Groww broker adapter. Technical indicators are pure, timeframe-agnostic calculations and are not connected to strategy execution.
 
-- FastAPI liveness and database-readiness endpoints.
-- Pydantic settings loaded from environment variables and the workspace `.env`.
-- SQLAlchemy engine and declarative base, with Alembic migration configuration.
-- An authentication-only adapter for the installed official `growwapi` SDK.
-- Mocked tests. No strategy, order submission, paper broker, or live-trading endpoint is implemented.
+The API includes liveness/readiness, runtime-mode, order/P&L, strategy configuration/state/simulation, and the Admin Portal. PostgreSQL support is limited to the existing readiness probe and migration scaffolding; no analysis tables are introduced by the indicator milestone.
 
 ## Requirements
 
@@ -150,24 +146,21 @@ Tests use fake token providers and fake broker clients. They do not authenticate
 ## Security and scope
 
 - Keep `.env` local; `.gitignore` excludes it. Never commit or log API keys, TOTP secrets, access tokens, or database passwords.
-- `ENABLE_LIVE_ORDERS` defaults to `false` and is not connected to any execution path in this milestone.
-- No live order endpoint or strategy startup behavior exists yet.
-- The initial Alembic revision is intentionally empty: no trading-domain schema is introduced in Milestone 1.
+- Live order execution is a separate existing capability controlled by runtime configuration; the indicator engine does not call it or change its setting. Verify the current runtime mode before starting any strategy runner.
+- The initial Alembic revision is empty. The indicator milestone adds no database tables and does not enable PostgreSQL persistence.
 
-## Milestone 2 — Multi-Strategy Index Options Engine (Paper-First)
+## Renumbered Milestones
 
-See [`docs/orb-strategy-blueprint.md`](docs/orb-strategy-blueprint.md) for the ORB strategy specification.
+1. **Foundation and repository audit — complete.** FastAPI, settings, broker adapter and migration scaffolding are present.
+2. **ORB strategy baseline — complete.** It uses the config-driven registry, per-strategy JSON state/CSV events, the ORB CLI and strategy API, and the Admin Portal. See [`docs/orb-strategy-blueprint.md`](docs/orb-strategy-blueprint.md) for the strategy rules and controls.
+3. **Technical indicator engine — implemented.** Pure RSI, MACD, ATR, ADX/DMI, Supertrend and SMA calculations with per-bar readiness. See [`docs/indicator-conventions.md`](docs/indicator-conventions.md). These calculations are not yet wired to live or strategy data.
+4. **Session structure and levels — pending.** Add multi-timeframe data validation/alignment, CPR, ORB event classification and SMA200 support/resistance state.
+5. **Confluence qualification — pending.** Add deterministic regimes, direction-specific scoring, conflict/missing-data blocks and explainable snapshots.
+6. **Read-only API and dashboard — pending.** Expose watchlists, levels, timeframe alignment and alerts without execution controls.
+7. **Replay, paper trading and backtesting — pending.** Add reproducible simulations, costs and out-of-sample evaluation.
+8. **Live readiness — gated and not authorized.** Requires a separate security/risk review and deliberate operator approval; never enabled by indicator scores.
 
-- **Separate folder per strategy**: Each strategy lives in its own package under `app/strategies/<name>/` (starting with `app/strategies/orb/`), registered via `app/strategies/registry.py`.
-- **Config-driven multi-strategy setup**: [`config/strategies.json`](config/strategies.json) (path configurable via `STRATEGIES_CONFIG_FILE`) activates/deactivates each strategy (`enabled`), sets its target `index` (`NIFTY`, `BANKNIFTY`, `FINNIFTY`, `MIDCPNIFTY`, `SENSEX`), `lots` (`lots × Groww lot_size`, with optional `lot_size_override`), `strike_offset`, and per-strategy `params` overrides (falling back to `.env` defaults).
-- **Isolated state & logs**: Every strategy instance stores atomic crash-recovery state in `data/<strategy_id>_state.json` and trade logs in `data/<strategy_id>_trades_YYYY-MM-DD.csv`.
-- **Risk & Safety**: `ENABLE_LIVE_ORDERS=false` blocks all live orders by default; ORB enforces `09:15–09:30 IST` window, `0.2%–1.5%` range filter, 5-min candle close + `1.5x` volume (or `ltp_buffer`), `20%` option SL + spot invalidation SL, `1:1` breakeven TSL, `1:2` TP, max `1 CE + 1 PE` (`2`/day), daily max loss circuit breaker, duplicate-order guard, and hard `15:15 IST` square-off.
-- **CLI & API Routes**:
-  - `python -m app.services.strategy_manager --list` — list all configured strategies and effective settings.
-  - `python -m app.services.strategy_manager --simulate [--id orb_nifty]` — offline full-day paper simulation.
-  - `python -m app.services.strategy_manager --smoke-test [--id orb_nifty]` — verifies Groww auth, ATM `CE`/`PE` strike resolution, and live market-data entitlement.
-  - `GET /strategies`, `PUT /strategies`, `GET /strategies/{strategy_id}/state`, and `POST /strategies/{strategy_id}/simulate` on the FastAPI app.
-- **Zero-Dependency Admin Portal**: Plain HTML5/CSS3/Vanilla JS dashboard served at `http://127.0.0.1:8000/admin` (`app/static/admin/`) with Light/Dark theme, Strategy & Feature Flag toggles, validated per-strategy configuration editor, inline paper simulator, `localStorage` + FastAPI sync, audit log, top-bar API/database/runtime/broker status and Groww refresh/Audit shortcuts, Groww F&O read-only sync with daily P&L summary, and `strategies.json` Copy/Download/Import/Reset. The Groww P&L card is populated after selecting **Connect to Groww**; unavailable unrealized P&L is not shown as zero.
+The ORB baseline remains configured separately through [`config/strategies.json`](config/strategies.json). Indicators currently accept one ordered instrument/timeframe series at a time; the existing ORB 5-minute input is not a substitute for complete multi-timeframe history, session calendars or finalized-bar reconciliation.
 
 Official references:
 
