@@ -376,7 +376,7 @@ python -m pip install -e ".[dev]"</code></pre>
         <h2>Launch the application</h2>
         <p>Start the API from the repository root with the virtual environment activated:</p>
         <pre><code>python -m uvicorn app.main:app --reload --host 127.0.0.1 --port 8000</code></pre>
-        <p>Interactive API documentation: <a href="http://127.0.0.1:8000/docs">http://127.0.0.1:8000/docs</a> · Zero-dependency Admin Portal: <a href="http://127.0.0.1:8000/admin">http://127.0.0.1:8000/admin</a> (plain HTML5/CSS3/Vanilla JS in <code>app/static/admin/</code>).</p>
+        <p>Interactive API documentation: <a href="http://127.0.0.1:8000/docs">http://127.0.0.1:8000/docs</a> · Zero-dependency Admin Portal: <a href="http://127.0.0.1:8000/admin">http://127.0.0.1:8000/admin</a> (plain HTML5/CSS3/Vanilla JS in <code>app/static/admin/</code>). The top bar shows API, database, runtime, and broker status with Groww refresh and Audit shortcuts. Choose <strong>Connect to Groww</strong> to load the read-only Groww F&amp;O P&amp;L summary; unavailable unrealized P&amp;L is shown as unavailable, not zero, when Groww omits it for open positions.</p>
         <p><code>GET /health/live</code> confirms the server responds. <code>GET /health/ready</code> checks PostgreSQL and returns HTTP 503 when the database is unavailable. <code>GET /strategies</code>, <code>PUT /strategies</code>, <code>GET /strategies/{id}/state</code>, and <code>POST /strategies/{id}/simulate</code> power the Admin Portal and offline paper simulation.</p>
     </section>
 

@@ -217,6 +217,8 @@
             apiHealth: { connected: false, dbReady: false },
             ordersReport: null,
             ordersBusy: false,
+            brokerBusy: false,
+            brokerStatus: { connected: false, checkedAt: null },
             autoRefreshOrders: true,
             sims: {},
             simBusy: null,
@@ -261,25 +263,54 @@
     };
 
     /* Renderers */
+    function growwPnlDisplay(st) {
+        if (!st.brokerStatus.checkedAt) {
+            return { amount: null, value: "—", detail: "Connect to Groww to load F&O account P&L." };
+        }
+        if (!st.brokerStatus.connected) {
+            return { amount: null, value: "—", detail: "Groww connection unavailable. Retry to refresh." };
+        }
+
+        const pnl = st.ordersReport?.broker?.pnl_summary;
+        if (!pnl || !Number.isFinite(pnl.realized_pnl)) {
+            return { amount: null, value: "—", detail: "Groww P&L is unavailable in the positions response." };
+        }
+
+        const amount = Number.isFinite(pnl.net_pnl) ? pnl.net_pnl : null;
+        const openPnl = Number.isFinite(pnl.unrealized_pnl)
+            ? fmtINR(pnl.unrealized_pnl)
+            : "unavailable";
+        return {
+            amount,
+            value: amount === null ? "—" : fmtINR(amount),
+            detail: `Realized ${fmtINR(pnl.realized_pnl)} · Open ${openPnl}`,
+        };
+    }
+
     function renderOverview(st) {
         const active = st.strategies.filter((s) => s.enabled);
         const totalLots = active.reduce((a, s) => a + Number(s.lots || 0), 0);
         const riskCap = active.reduce((a, s) => a + Math.abs(Number(s.params?.daily_max_loss ?? -2000)), 0);
         const rep = st.ordersReport;
         const sum = rep?.summary || null;
-        const netPnl = sum ? Number(sum.total_pnl || 0) : 0;
+        const growwPnl = growwPnlDisplay(st);
         const lossPct = sum ? Number(sum.loss_used_pct || 0) : 0;
         const lossCls = lossPct >= 80 ? "is-danger" : lossPct >= 45 ? "is-warn" : "";
         const q = st.search.trim().toLowerCase();
         const strats = st.strategies.filter((s) => !q || `${s.id} ${s.index} ${s.exchange}`.toLowerCase().includes(q));
+        const brokerChecked = Boolean(st.brokerStatus.checkedAt);
+        const brokerLabel = !brokerChecked ? "BROKER NOT CHECKED" : st.brokerStatus.connected ? "BROKER CONNECTED" : "BROKER OFFLINE";
+        const brokerCheckedAt = brokerChecked
+            ? new Date(st.brokerStatus.checkedAt).toLocaleTimeString("en-IN", { timeZone: "Asia/Kolkata", hour12: false })
+            : "Not checked this session";
 
         return `
             ${sum?.circuit_breaker_hit ? `<div class="breaker-banner" role="alert">DAILY MAX LOSS CIRCUIT BREAKER TRIGGERED — new entries halted for today.</div>` : ""}
             <section class="kpi-grid" aria-label="Metrics">
                 <div class="kpi">
-                    <div class="kpi-label">Today's Net P&amp;L</div>
-                    <div class="kpi-value ${netPnl > 0 ? "pos" : netPnl < 0 ? "neg" : ""}">${fmtINR(netPnl)}</div>
-                    <div class="kpi-sub">${sum ? `${sum.total_trades_today} trade${sum.total_trades_today === 1 ? "" : "s"} · ${sum.open_positions_count} open` : "Syncing orders..."}</div>
+                    <div class="kpi-label">Today's Groww F&amp;O Net P&amp;L</div>
+                    <div class="kpi-value ${growwPnl.amount > 0 ? "pos" : growwPnl.amount < 0 ? "neg" : ""}">${growwPnl.value}</div>
+                    <div class="kpi-sub">${growwPnl.detail}</div>
                 </div>
                 <div class="kpi">
                     <div class="kpi-label">Execution Mode</div>
@@ -360,6 +391,12 @@
                         <span class="tag">${st.apiHealth.dbReady ? "PG READY" : "PG DEFERRED"}</span>
                         <span class="tag ${st.runtime.enableLiveOrders ? "tag-live" : "tag-on"}">${st.runtime.mode}</span>
                     </div>
+                    <div class="btn-row" style="margin-bottom:4px;" aria-live="polite">
+                        <span class="tag ${st.brokerStatus.connected ? "tag-on" : "tag-warn"}">${brokerLabel}</span>
+                        <span class="hint">Last checked: ${esc(brokerCheckedAt)}</span>
+                        <button type="button" class="btn btn-primary btn-sm" data-action="connect-broker" ${st.ordersBusy || !st.apiHealth.connected ? "disabled" : ""}>${st.brokerBusy ? "Connecting..." : st.brokerStatus.connected ? "Refresh Groww" : brokerChecked ? "Retry connection" : "Connect to Groww"}</button>
+                    </div>
+                    <p class="hint" style="margin:0 0 12px;">Read-only broker sync; this does not enable live orders.</p>
                     <div class="table-wrap">
                         <table>
                             <thead><tr><th>IST</th><th>Event</th><th>Target</th></tr></thead>
@@ -389,6 +426,8 @@
 
     function renderOrders(st) {
         const rep = st.ordersReport;
+        const growwPnl = growwPnlDisplay(st);
+        const brokerChecked = Boolean(st.brokerStatus.checkedAt);
         const sum = rep?.summary || {
             total_realized_pnl: 0, total_unrealized_pnl: 0, total_pnl: 0,
             gross_profit: 0, gross_loss: 0, winning_trades: 0, losing_trades: 0,
@@ -410,12 +449,12 @@
             <div class="toolbar">
                 <div class="btn-row">
                     <span class="tag">${esc(rep?.trading_date || "Today IST")}</span>
-                    <span class="tag ${broker.connected ? "tag-on" : "tag-warn"}">${broker.connected ? "GROWW LIVE" : "BROKER OFFLINE"}</span>
+                    <span class="tag ${st.brokerStatus.connected ? "tag-on" : "tag-warn"}">${!brokerChecked ? "BROKER NOT CHECKED" : st.brokerStatus.connected ? "BROKER CONNECTED" : "BROKER OFFLINE"}</span>
                     <span class="tag ${st.runtime.enableLiveOrders ? "tag-live" : "tag-on"}">${st.runtime.mode}</span>
                 </div>
                 <div class="btn-row">
                     <button type="button" class="btn btn-ghost btn-sm" data-action="toggle-auto-refresh">Auto 10s: ${st.autoRefreshOrders ? "ON" : "OFF"}</button>
-                    <button type="button" class="btn btn-primary btn-sm" data-action="refresh-orders" ${st.ordersBusy ? "disabled" : ""}>${st.ordersBusy ? "Refreshing..." : "Refresh Orders"}</button>
+                    <button type="button" class="btn btn-primary btn-sm" data-action="refresh-orders" ${st.ordersBusy || !st.apiHealth.connected ? "disabled" : ""}>${st.brokerBusy ? "Connecting..." : st.brokerStatus.connected ? "Refresh Orders" : "Connect to Groww"}</button>
                 </div>
             </div>
 
@@ -423,9 +462,9 @@
 
             <section class="kpi-grid" aria-label="Orders and P&L metrics">
                 <div class="kpi">
-                    <div class="kpi-label">Today's Net P&amp;L</div>
-                    <div class="kpi-value ${sum.total_pnl > 0 ? "pos" : sum.total_pnl < 0 ? "neg" : ""}">${fmtINR(sum.total_pnl)}</div>
-                    <div class="kpi-sub">Realized ${fmtINR(sum.total_realized_pnl)} · Open ${fmtINR(sum.total_unrealized_pnl)}</div>
+                    <div class="kpi-label">Today's Groww F&amp;O Net P&amp;L</div>
+                    <div class="kpi-value ${growwPnl.amount > 0 ? "pos" : growwPnl.amount < 0 ? "neg" : ""}">${growwPnl.value}</div>
+                    <div class="kpi-sub">${growwPnl.detail}</div>
                 </div>
                 <div class="kpi">
                     <div class="kpi-label">Daily Loss Limit</div>
@@ -816,6 +855,41 @@
         tbMode.classList.toggle("is-live", live);
         tbMode.innerHTML = `<span class="dot ${live ? "dot-danger" : "dot-safe"}"></span><span>${live ? "LIVE" : "PAPER"}</span>`;
 
+        const apiStatus = document.getElementById("topbarApiStatus");
+        apiStatus.classList.toggle("is-online", st.apiHealth.connected);
+        apiStatus.classList.toggle("is-pending", !st.apiHealth.connected);
+        apiStatus.querySelector(".dot").className = `dot ${st.apiHealth.connected ? "dot-safe" : "dot-warn"}`;
+        apiStatus.title = st.apiHealth.connected ? "FastAPI online" : "FastAPI offline";
+        apiStatus.setAttribute("aria-label", apiStatus.title);
+
+        const databaseStatus = document.getElementById("topbarDatabaseStatus");
+        databaseStatus.classList.toggle("is-online", st.apiHealth.dbReady);
+        databaseStatus.classList.toggle("is-pending", !st.apiHealth.dbReady);
+        databaseStatus.querySelector(".dot").className = `dot ${st.apiHealth.dbReady ? "dot-safe" : "dot-warn"}`;
+        databaseStatus.title = st.apiHealth.dbReady ? "PostgreSQL ready" : "PostgreSQL deferred";
+        databaseStatus.setAttribute("aria-label", databaseStatus.title);
+
+        const brokerChecked = Boolean(st.brokerStatus.checkedAt);
+        const brokerLabel = st.brokerBusy
+            ? "Connecting..."
+            : st.brokerStatus.connected
+                ? "Refresh Groww"
+                : brokerChecked
+                    ? "Retry Groww"
+                    : "Connect Groww";
+        const growwButton = document.getElementById("topbarGrowwBtn");
+        growwButton.disabled = !st.apiHealth.connected || st.ordersBusy || st.brokerBusy;
+        growwButton.title = st.brokerBusy
+            ? "Fetching read-only Groww account data"
+            : st.brokerStatus.connected
+                ? "Refresh Groww F&O P&L (read-only)"
+                : "Connect to Groww for read-only F&O P&L";
+        growwButton.setAttribute("aria-label", growwButton.title);
+        document.getElementById("topbarGrowwDot").className = `dot ${
+            st.brokerBusy ? "dot-warn" : st.brokerStatus.connected ? "dot-safe" : brokerChecked ? "dot-danger" : "dot-muted"
+        }`;
+        document.getElementById("topbarGrowwLabel").textContent = brokerLabel;
+
         document.getElementById("pageTitle").textContent = VIEW_TITLES[st.activeView] || "Overview";
         document.querySelectorAll(".nav-item, .mobile-nav-item").forEach((b) => {
             const on = b.dataset.view === st.activeView;
@@ -847,16 +921,38 @@
         catch (e) { toast(`Saved locally; API sync failed: ${e.message}`, "warn"); return false; }
     }
 
-    async function refreshOrdersSummary({ includeBroker = true, silent = true } = {}) {
-        if (!store.state.apiHealth.connected) return;
+    async function refreshOrdersSummary({ includeBroker = false, silent = true } = {}) {
+        if (!store.state.apiHealth.connected || store.state.ordersBusy) return;
         store.state.ordersBusy = true;
+        if (includeBroker) store.state.brokerBusy = true;
         try {
             const report = await Api.getOrdersSummary(includeBroker);
             store.state.ordersReport = report;
-            if (!silent) toast("Orders & P&L refreshed.", "success");
+            if (includeBroker) {
+                const broker = report.broker || {};
+                store.state.brokerStatus = {
+                    connected: Boolean(broker.connected),
+                    checkedAt: broker.fetched_at || new Date().toISOString(),
+                };
+                if (!silent) {
+                    toast(
+                        broker.connected ? "Groww connected; read-only account data refreshed." : "Groww connection failed. Check broker settings and server logs.",
+                        broker.connected ? "success" : "error",
+                    );
+                }
+            } else if (!silent) {
+                toast("Orders & P&L refreshed.", "success");
+            }
         } catch (e) {
-            if (!silent) toast(`Orders refresh failed: ${e.message}`, "error");
+            if (includeBroker) {
+                store.state.brokerStatus = {
+                    connected: false,
+                    checkedAt: new Date().toISOString(),
+                };
+            }
+            if (!silent) toast(includeBroker ? "Groww connection failed. Check broker settings and server logs." : `Orders refresh failed: ${e.message}`, "error");
         } finally {
+            if (includeBroker) store.state.brokerBusy = false;
             store.state.ordersBusy = false;
         }
     }
@@ -878,7 +974,7 @@
                 }));
                 selectStrategy(store.state.selectedId || store.state.strategies[0].id);
             }
-            await refreshOrdersSummary({ includeBroker: true, silent: true });
+            await refreshOrdersSummary({ includeBroker: store.state.brokerStatus.connected, silent: true });
             if (!silent) toast("Synced with FastAPI.", "success");
         } catch (e) { if (!silent) toast(`Sync failed: ${e.message}`, "error"); }
     }
@@ -1009,7 +1105,7 @@
 
         document.querySelectorAll(".nav-item, .mobile-nav-item").forEach((b) => b.addEventListener("click", () => {
             store.state.activeView = b.dataset.view;
-            if (b.dataset.view === "orders") refreshOrdersSummary({ includeBroker: true, silent: true });
+            if (b.dataset.view === "orders") refreshOrdersSummary({ includeBroker: store.state.brokerStatus.connected, silent: true });
             closeNav();
             scrollTo({ top: 0, behavior: "smooth" });
         }));
@@ -1028,6 +1124,11 @@
         });
         document.getElementById("globalSearch").addEventListener("input", (e) => { store.state.search = e.target.value; });
         document.getElementById("syncApiBtn").addEventListener("click", () => syncFromApi());
+        document.getElementById("topbarGrowwBtn").addEventListener("click", () => refreshOrdersSummary({ includeBroker: true, silent: false }));
+        document.getElementById("topbarAuditBtn").addEventListener("click", () => {
+            store.state.activeView = "inspector";
+            scrollTo({ top: 0, behavior: "smooth" });
+        });
         document.getElementById("topbarModeBtn").addEventListener("click", openLiveModeDialog);
         document.getElementById("sidebarModeBtn").addEventListener("click", openLiveModeDialog);
         document.getElementById("ribbonKillBtn").addEventListener("click", () => switchLiveMode(false).catch((e) => toast(e.message, "error")));
@@ -1077,6 +1178,8 @@
             } else if (act === "toggle-live-mode") {
                 openLiveModeDialog();
             } else if (act === "refresh-orders") {
+                await refreshOrdersSummary({ includeBroker: true, silent: false });
+            } else if (act === "connect-broker") {
                 await refreshOrdersSummary({ includeBroker: true, silent: false });
             } else if (act === "toggle-auto-refresh") {
                 store.state.autoRefreshOrders = !store.state.autoRefreshOrders;
@@ -1211,7 +1314,7 @@
     syncFromApi({ silent: true });
     setInterval(() => {
         if (store.state.autoRefreshOrders && (store.state.activeView === "orders" || store.state.activeView === "overview")) {
-            refreshOrdersSummary({ includeBroker: true, silent: true });
+            refreshOrdersSummary({ includeBroker: store.state.brokerStatus.connected, silent: true });
         }
     }, 10000);
 })();

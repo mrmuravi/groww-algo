@@ -167,7 +167,7 @@ See [`docs/orb-strategy-blueprint.md`](docs/orb-strategy-blueprint.md) for the O
   - `python -m app.services.strategy_manager --simulate [--id orb_nifty]` — offline full-day paper simulation.
   - `python -m app.services.strategy_manager --smoke-test [--id orb_nifty]` — verifies Groww auth, ATM `CE`/`PE` strike resolution, and live market-data entitlement.
   - `GET /strategies`, `PUT /strategies`, `GET /strategies/{strategy_id}/state`, and `POST /strategies/{strategy_id}/simulate` on the FastAPI app.
-- **Zero-Dependency Admin Portal**: Plain HTML5/CSS3/Vanilla JS dashboard served at `http://127.0.0.1:8000/admin` (`app/static/admin/`) with Light/Dark theme, Strategy & Feature Flag toggles, validated per-strategy configuration editor, inline paper simulator, `localStorage` + FastAPI sync, audit log, and `strategies.json` Copy/Download/Import/Reset.
+- **Zero-Dependency Admin Portal**: Plain HTML5/CSS3/Vanilla JS dashboard served at `http://127.0.0.1:8000/admin` (`app/static/admin/`) with Light/Dark theme, Strategy & Feature Flag toggles, validated per-strategy configuration editor, inline paper simulator, `localStorage` + FastAPI sync, audit log, top-bar API/database/runtime/broker status and Groww refresh/Audit shortcuts, Groww F&O read-only sync with daily P&L summary, and `strategies.json` Copy/Download/Import/Reset. The Groww P&L card is populated after selecting **Connect to Groww**; unavailable unrealized P&L is not shown as zero.
 
 Official references:
 

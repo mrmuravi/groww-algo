@@ -34,6 +34,59 @@ def _get_shared_broker(settings: Settings) -> GrowwBrokerClient:
     return _broker_client_singleton
 
 
+def _summarize_groww_positions(positions: list[dict[str, Any]]) -> dict[str, Any]:
+    realized_total = 0.0
+    unrealized_total = 0.0
+    realized_available = True
+    quantities_available = True
+    open_unrealized_available = True
+    open_positions_count = 0
+
+    for position in positions:
+        realized = position.get("realised_pnl")
+        if realized is None:
+            realized_available = False
+        else:
+            realized_total += float(realized)
+
+        quantity = position.get("quantity")
+        if quantity is None:
+            quantities_available = False
+            continue
+        if int(quantity) == 0:
+            continue
+
+        open_positions_count += 1
+        unrealized = position.get("unrealised_pnl")
+        if unrealized is None:
+            open_unrealized_available = False
+        else:
+            unrealized_total += float(unrealized)
+
+    realized_pnl = round(realized_total, 2) if realized_available else None
+    if quantities_available and open_positions_count == 0:
+        unrealized_pnl: float | None = 0.0
+    elif quantities_available and open_unrealized_available:
+        unrealized_pnl = round(unrealized_total, 2)
+    else:
+        unrealized_pnl = None
+
+    net_pnl = (
+        round(realized_pnl + unrealized_pnl, 2)
+        if realized_pnl is not None and unrealized_pnl is not None
+        else None
+    )
+    return {
+        "scope": "FNO",
+        "position_count": len(positions),
+        "open_positions_count": open_positions_count if quantities_available else None,
+        "realized_pnl": realized_pnl,
+        "unrealized_pnl": unrealized_pnl,
+        "net_pnl": net_pnl,
+        "available": net_pnl is not None,
+    }
+
+
 def _fetch_live_broker_snapshot(
     settings: Settings,
     open_positions: list[dict[str, Any]],
@@ -121,20 +174,28 @@ def _fetch_live_broker_snapshot(
         for p in pos_items:
             if not isinstance(p, dict):
                 continue
+            quantity = p.get("quantity")
+            realized_pnl = p.get("realised_pnl")
+            unrealized_pnl = p.get("unrealised_pnl")
             sanitized_positions.append(
                 {
                     "trading_symbol": str(p.get("trading_symbol") or ""),
                     "exchange": str(p.get("exchange") or ""),
                     "product": str(p.get("product") or ""),
-                    "quantity": int(p.get("quantity") or 0),
+                    "quantity": int(quantity) if quantity is not None else None,
                     "credit_quantity": int(p.get("credit_quantity") or 0),
                     "debit_quantity": int(p.get("debit_quantity") or 0),
                     "net_price": float(p.get("net_price") or 0.0),
-                    "realised_pnl": round(float(p.get("realised_pnl") or 0.0), 2),
-                    "unrealised_pnl": round(float(p.get("unrealised_pnl") or 0.0), 2),
+                    "realised_pnl": round(float(realized_pnl), 2)
+                    if realized_pnl is not None
+                    else None,
+                    "unrealised_pnl": round(float(unrealized_pnl), 2)
+                    if unrealized_pnl is not None
+                    else None,
                 }
             )
         snapshot["positions"] = sanitized_positions
+        snapshot["pnl_summary"] = _summarize_groww_positions(sanitized_positions)
 
         live_ltps: dict[str, float] = {}
         for pos in open_positions:
@@ -294,6 +355,7 @@ def build_orders_and_pnl_summary(
         },
         "orders": [],
         "positions": [],
+        "pnl_summary": None,
     }
     total_unrealized_pnl = 0.0
     if include_broker:

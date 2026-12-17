@@ -32,6 +32,10 @@ def test_admin_portal_static_assets_served() -> None:
     r_html, r_css, r_js = asyncio.run(fetch_assets())
     assert r_html.status_code == 200
     assert "Groww Algo — Admin Portal" in r_html.text
+    assert 'id="topbarApiStatus"' in r_html.text
+    assert 'id="topbarDatabaseStatus"' in r_html.text
+    assert 'id="topbarGrowwBtn"' in r_html.text
+    assert 'id="topbarAuditBtn"' in r_html.text
     assert r_css.status_code == 200
     assert "--bg:" in r_css.text
     assert r_js.status_code == 200

@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="theme-color" content="#111113">
     <title>Groww Algo — Admin Portal</title>
-    <link rel="stylesheet" href="styles.css?v=20261217c">
+    <link rel="stylesheet" href="styles.css?v=20261217e">
 </head>
 <body>
     <!-- Persistent Live-Order Warning Banner (visible only when LIVE is enabled) -->
@@ -120,6 +120,33 @@
                         <input type="search" id="globalSearch" class="search-input" placeholder="Search..." autocomplete="off">
                     </div>
 
+                    <div class="topbar-system-status" role="group" aria-label="System status">
+                        <span class="topbar-status-pill is-pending" id="topbarApiStatus" role="status" title="FastAPI status unknown">
+                            <span class="dot dot-warn" aria-hidden="true"></span>
+                            <span class="topbar-status-label">API</span>
+                        </span>
+                        <span class="topbar-status-pill is-pending" id="topbarDatabaseStatus" role="status" title="PostgreSQL status unknown">
+                            <span class="dot dot-warn" aria-hidden="true"></span>
+                            <span class="topbar-status-label">PG</span>
+                        </span>
+                        <button type="button" class="btn btn-ghost btn-sm topbar-groww-btn" id="topbarGrowwBtn" disabled>
+                            <span class="dot dot-muted" id="topbarGrowwDot" aria-hidden="true"></span>
+                            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <polyline points="23 4 23 10 17 10"></polyline>
+                                <polyline points="1 20 1 14 7 14"></polyline>
+                                <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
+                            </svg>
+                            <span class="topbar-status-label" id="topbarGrowwLabel">Connect Groww</span>
+                        </button>
+                        <button type="button" class="icon-btn" id="topbarAuditBtn" aria-label="Open audit log" title="Open audit log">
+                            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M8 4H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-3"></path>
+                                <rect x="8" y="2" width="8" height="4" rx="1"></rect>
+                                <path d="M8 11h8M8 15h8M8 19h5"></path>
+                            </svg>
+                        </button>
+                    </div>
+
                     <button type="button" class="mode-chip" id="topbarModeBtn" title="Toggle Paper / Live execution mode">
                         <span class="dot dot-safe"></span>
                         <span>PAPER</span>
@@ -231,6 +258,6 @@
     <input type="file" id="jsonFileInput" accept="application/json,.json" hidden>
     <div class="toast-region" id="toastRegion" role="region" aria-live="polite" aria-label="Notifications"></div>
 
-    <script src="app.js?v=20261217c" defer></script>
+    <script src="app.js?v=20261217f" defer></script>
 </body>
 </html>
