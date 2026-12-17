@@ -154,6 +154,21 @@ Tests use fake token providers and fake broker clients. They do not authenticate
 - No live order endpoint or strategy startup behavior exists yet.
 - The initial Alembic revision is intentionally empty: no trading-domain schema is introduced in Milestone 1.
 
+## Milestone 2 — Multi-Strategy Index Options Engine (Paper-First)
+
+See [`docs/orb-strategy-blueprint.md`](docs/orb-strategy-blueprint.md) for the ORB strategy specification.
+
+- **Separate folder per strategy**: Each strategy lives in its own package under `app/strategies/<name>/` (starting with `app/strategies/orb/`), registered via `app/strategies/registry.py`.
+- **Config-driven multi-strategy setup**: [`config/strategies.json`](config/strategies.json) (path configurable via `STRATEGIES_CONFIG_FILE`) activates/deactivates each strategy (`enabled`), sets its target `index` (`NIFTY`, `BANKNIFTY`, `FINNIFTY`, `MIDCPNIFTY`, `SENSEX`), `lots` (`lots × Groww lot_size`, with optional `lot_size_override`), `strike_offset`, and per-strategy `params` overrides (falling back to `.env` defaults).
+- **Isolated state & logs**: Every strategy instance stores atomic crash-recovery state in `data/<strategy_id>_state.json` and trade logs in `data/<strategy_id>_trades_YYYY-MM-DD.csv`.
+- **Risk & Safety**: `ENABLE_LIVE_ORDERS=false` blocks all live orders by default; ORB enforces `09:15–09:30 IST` window, `0.2%–1.5%` range filter, 5-min candle close + `1.5x` volume (or `ltp_buffer`), `20%` option SL + spot invalidation SL, `1:1` breakeven TSL, `1:2` TP, max `1 CE + 1 PE` (`2`/day), daily max loss circuit breaker, duplicate-order guard, and hard `15:15 IST` square-off.
+- **CLI & API Routes**:
+  - `python -m app.services.strategy_manager --list` — list all configured strategies and effective settings.
+  - `python -m app.services.strategy_manager --simulate [--id orb_nifty]` — offline full-day paper simulation.
+  - `python -m app.services.strategy_manager --smoke-test [--id orb_nifty]` — verifies Groww auth, ATM `CE`/`PE` strike resolution, and live market-data entitlement.
+  - `GET /strategies`, `PUT /strategies`, `GET /strategies/{strategy_id}/state`, and `POST /strategies/{strategy_id}/simulate` on the FastAPI app.
+- **Zero-Dependency Admin Portal**: Plain HTML5/CSS3/Vanilla JS dashboard served at `http://127.0.0.1:8000/admin` (`app/static/admin/`) with Light/Dark theme, Strategy & Feature Flag toggles, validated per-strategy configuration editor, inline paper simulator, `localStorage` + FastAPI sync, audit log, and `strategies.json` Copy/Download/Import/Reset.
+
 Official references:
 
 - [Groww Python SDK](https://groww.in/trade-api/docs/python-sdk)

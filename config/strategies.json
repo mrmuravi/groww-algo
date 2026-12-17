@@ -1,0 +1,81 @@
+{
+  "strategies": [
+    {
+      "id": "orb_nifty",
+      "strategy": "orb",
+      "enabled": false,
+      "index": "NIFTY",
+      "exchange": "NSE",
+      "product": "MIS",
+      "lots": 1,
+      "lot_size_override": null,
+      "strike_offset": 0,
+      "params": {
+        "window_minutes": 15,
+        "entry_cutoff": "14:30",
+        "square_off_time": "15:15",
+        "candle_interval_min": 5,
+        "entry_mode": "candle_close",
+        "buffer_pct": 0.0005,
+        "volume_multiplier": 1.5,
+        "min_range_pct": 0.2,
+        "max_range_pct": 1.5,
+        "sl_mode": "range",
+        "option_sl_pct": 20.0,
+        "risk_reward": 2.0,
+        "enable_trailing_sl": true,
+        "max_trades_per_day": 2,
+        "daily_max_loss": -9900.0
+      }
+    },
+    {
+      "id": "orb_banknifty",
+      "strategy": "orb",
+      "enabled": false,
+      "index": "BANKNIFTY",
+      "exchange": "NSE",
+      "product": "MIS",
+      "lots": 1,
+      "lot_size_override": null,
+      "strike_offset": 0,
+      "params": {
+        "window_minutes": 15,
+        "entry_mode": "candle_close",
+        "sl_mode": "range",
+        "option_sl_pct": 20.0,
+        "risk_reward": 2.0,
+        "enable_trailing_sl": true,
+        "max_trades_per_day": 2,
+        "daily_max_loss": -3000.0
+      }
+    },
+    {
+      "id": "orb_sensex",
+      "strategy": "orb",
+      "enabled": true,
+      "index": "SENSEX",
+      "exchange": "BSE",
+      "product": "MIS",
+      "lots": 1,
+      "lot_size_override": null,
+      "strike_offset": 0,
+      "params": {
+        "window_minutes": 15,
+        "entry_cutoff": "14:30",
+        "square_off_time": "15:15",
+        "candle_interval_min": 5,
+        "entry_mode": "candle_close",
+        "buffer_pct": 0.0005,
+        "volume_multiplier": 1.5,
+        "min_range_pct": 0.2,
+        "max_range_pct": 1.5,
+        "sl_mode": "range",
+        "option_sl_pct": 20.0,
+        "risk_reward": 2.0,
+        "enable_trailing_sl": true,
+        "max_trades_per_day": 2,
+        "daily_max_loss": -12500.0
+      }
+    }
+  ]
+}

@@ -1,4 +1,6 @@
+from datetime import datetime
 from typing import Any
+from zoneinfo import ZoneInfo
 
 import pytest
 
@@ -111,3 +113,51 @@ def test_invalid_sdk_token_is_rejected() -> None:
 
     with pytest.raises(BrokerConfigurationError, match="invalid access token"):
         broker.authenticate()
+
+
+def test_ensure_fresh_session_auto_reauthenticates_after_6am_ist() -> None:
+    ist = ZoneInfo("Asia/Kolkata")
+    token_calls = 0
+
+    class FixedTotp:
+        def __init__(self, _secret: str) -> None:
+            pass
+
+        def now(self) -> str:
+            return "654321"
+
+    def token_provider(**_kwargs: str) -> str:
+        nonlocal token_calls
+        token_calls += 1
+        return f"token-{token_calls}"
+
+    settings = Settings(
+        _env_file=None,
+        groww_auth_mode="totp",
+        groww_totp_token="test-totp-token",
+        groww_totp_secret="test-totp-secret",
+    )
+    broker = GrowwBrokerClient(
+        settings,
+        token_provider=token_provider,
+        client_factory=FakeGrowwClient,
+        totp_factory=FixedTotp,
+    )
+
+    # 03:45 IST -> authenticates for previous 06:00-IST epoch
+    assert broker.ensure_fresh_session(datetime(2026, 12, 17, 3, 45, tzinfo=ist)) is True
+    assert token_calls == 1
+
+    # 05:59 IST -> still same session epoch (no re-auth)
+    assert broker.ensure_fresh_session(datetime(2026, 12, 17, 5, 59, tzinfo=ist)) is False
+    assert token_calls == 1
+
+    # 06:00 IST -> Groww daily reset crossed -> auto re-authenticates & clears instrument cache
+    broker._instrument_records = [{"trading_symbol": "STALE"}]
+    assert broker.ensure_fresh_session(datetime(2026, 12, 17, 6, 0, tzinfo=ist)) is True
+    assert token_calls == 2
+    assert broker._instrument_records is None
+
+    # 09:15 IST -> same day's fresh session (no re-auth)
+    assert broker.ensure_fresh_session(datetime(2026, 12, 17, 9, 15, tzinfo=ist)) is False
+    assert token_calls == 2

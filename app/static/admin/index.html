@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#111113">
+    <title>Groww Algo — Admin Portal</title>
+    <link rel="stylesheet" href="styles.css?v=20261217c">
+</head>
+<body>
+    <!-- Persistent Live-Order Warning Banner (visible only when LIVE is enabled) -->
+    <div class="live-ribbon" id="liveRibbon" hidden role="alert">
+        <div class="live-ribbon-inner">
+            <span class="live-pulse" aria-hidden="true"></span>
+            <span><strong>LIVE TRADING ACTIVE</strong> — Real Groww F&amp;O orders are enabled.</span>
+        </div>
+        <button type="button" class="btn-kill" id="ribbonKillBtn">Switch to PAPER</button>
+    </div>
+
+    <div class="app-shell" id="appShell">
+        <div class="sidebar-backdrop" id="sidebarBackdrop" hidden></div>
+
+        <!-- Minimal Collapsible Sidebar -->
+        <aside class="sidebar" id="sidebar" aria-label="Primary navigation">
+            <div class="sidebar-brand">
+                <div class="brand-mark" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="22 7 13.5 15.5 8.5 10.5 2 17"></polyline>
+                        <polyline points="16 7 22 7 22 13"></polyline>
+                    </svg>
+                </div>
+                <div class="brand-text">
+                    <span class="brand-title">Groww Algo</span>
+                    <span class="brand-sub">dymra.com</span>
+                </div>
+                <button type="button" class="icon-btn sidebar-collapse-btn" id="sidebarCollapseBtn" aria-label="Toggle sidebar" aria-expanded="true">
+                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="15 18 9 12 15 6"></polyline>
+                    </svg>
+                </button>
+            </div>
+
+            <nav class="sidebar-nav" aria-label="Dashboard sections">
+                <button type="button" class="nav-item is-active" data-view="overview" aria-current="page">
+                    <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <rect x="3" y="3" width="7" height="7" rx="1.5"></rect>
+                        <rect x="14" y="3" width="7" height="7" rx="1.5"></rect>
+                        <rect x="14" y="14" width="7" height="7" rx="1.5"></rect>
+                        <rect x="3" y="14" width="7" height="7" rx="1.5"></rect>
+                    </svg>
+                    <span class="nav-label">Overview</span>
+                </button>
+                <button type="button" class="nav-item" data-view="orders">
+                    <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                        <polyline points="14 2 14 8 20 8"></polyline>
+                        <line x1="8" y1="13" x2="16" y2="13"></line>
+                        <line x1="8" y1="17" x2="13" y2="17"></line>
+                    </svg>
+                    <span class="nav-label">Orders &amp; P&amp;L</span>
+                    <span class="nav-badge" id="navOrdersCount">0</span>
+                </button>
+                <button type="button" class="nav-item" data-view="flags">
+                    <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <rect x="1" y="5" width="22" height="14" rx="7"></rect>
+                        <circle cx="16" cy="12" r="3"></circle>
+                    </svg>
+                    <span class="nav-label">Strategies &amp; Flags</span>
+                    <span class="nav-badge" id="navActiveCount">0</span>
+                </button>
+                <button type="button" class="nav-item" data-view="config">
+                    <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="12" cy="12" r="3"></circle>
+                        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+                    </svg>
+                    <span class="nav-label">Configuration</span>
+                    <span class="nav-dot" id="navDirtyDot" hidden aria-label="Unsaved changes"></span>
+                </button>
+                <button type="button" class="nav-item" data-view="inspector">
+                    <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <polyline points="16 18 22 12 16 6"></polyline>
+                        <polyline points="8 6 2 12 8 18"></polyline>
+                    </svg>
+                    <span class="nav-label">JSON &amp; Audit</span>
+                </button>
+            </nav>
+
+            <div class="sidebar-footer">
+                <button type="button" class="mode-pill" id="sidebarModeBtn" title="Click to switch execution mode">
+                    <span class="dot dot-safe" aria-hidden="true"></span>
+                    <span class="nav-label">PAPER MODE</span>
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Workspace -->
+        <div class="workspace">
+            <header class="topbar">
+                <div class="topbar-left">
+                    <button type="button" class="icon-btn mobile-menu-btn" id="mobileMenuBtn" aria-label="Open menu" aria-expanded="false" aria-controls="sidebar">
+                        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <line x1="3" y1="6" x2="21" y2="6"></line>
+                            <line x1="3" y1="12" x2="21" y2="12"></line>
+                            <line x1="3" y1="18" x2="21" y2="18"></line>
+                        </svg>
+                    </button>
+                    <div class="title-group">
+                        <h1 class="page-title" id="pageTitle">Overview</h1>
+                        <span class="ist-clock mono" id="istClock">--:--:-- IST</span>
+                    </div>
+                </div>
+
+                <div class="topbar-right">
+                    <div class="search-wrap">
+                        <svg class="search-icon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <circle cx="11" cy="11" r="8"></circle>
+                            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                        </svg>
+                        <label for="globalSearch" class="sr-only">Filter strategies, flags, or logs</label>
+                        <input type="search" id="globalSearch" class="search-input" placeholder="Search..." autocomplete="off">
+                    </div>
+
+                    <button type="button" class="mode-chip" id="topbarModeBtn" title="Toggle Paper / Live execution mode">
+                        <span class="dot dot-safe"></span>
+                        <span>PAPER</span>
+                    </button>
+
+                    <button type="button" class="icon-btn" id="syncApiBtn" title="Sync from API" aria-label="Sync from API">
+                        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="23 4 23 10 17 10"></polyline>
+                            <polyline points="1 20 1 14 7 14"></polyline>
+                            <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
+                        </svg>
+                    </button>
+
+                    <button type="button" class="icon-btn" id="themeToggleBtn" aria-label="Toggle theme" aria-pressed="false" title="Light / Dark theme">
+                        <svg class="icon-sun" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="12" cy="12" r="5"></circle>
+                            <line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line>
+                            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+                            <line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line>
+                            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+                        </svg>
+                        <svg class="icon-moon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                        </svg>
+                    </button>
+                </div>
+            </header>
+
+            <!-- Dirty-State Bar -->
+            <div class="dirty-banner" id="dirtyBanner" hidden role="region" aria-label="Unsaved changes">
+                <div class="dirty-msg">
+                    <span class="dot dot-warn" aria-hidden="true"></span>
+                    <span>Unsaved configuration changes</span>
+                </div>
+                <div class="btn-row">
+                    <button type="button" class="btn btn-ghost btn-sm" id="bannerDiscardBtn">Discard</button>
+                    <button type="button" class="btn btn-primary btn-sm" id="bannerSaveBtn">Save</button>
+                </div>
+            </div>
+
+            <main class="content" id="mainContent" tabindex="-1"></main>
+        </div>
+
+        <!-- Lightweight Mobile Bottom Navigation -->
+        <nav class="mobile-bottom-nav" aria-label="Mobile navigation">
+            <button type="button" class="mobile-nav-item is-active" data-view="overview" aria-current="page">
+                <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="3" y="3" width="7" height="7" rx="1.5"></rect><rect x="14" y="3" width="7" height="7" rx="1.5"></rect>
+                    <rect x="14" y="14" width="7" height="7" rx="1.5"></rect><rect x="3" y="14" width="7" height="7" rx="1.5"></rect>
+                </svg>
+                <span>Overview</span>
+            </button>
+            <button type="button" class="mobile-nav-item" data-view="orders">
+                <span class="mobile-icon-wrap">
+                    <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                        <polyline points="14 2 14 8 20 8"></polyline>
+                        <line x1="8" y1="13" x2="16" y2="13"></line>
+                        <line x1="8" y1="17" x2="13" y2="17"></line>
+                    </svg>
+                    <span class="mobile-badge" id="mobileOrdersCount">0</span>
+                </span>
+                <span>Orders</span>
+            </button>
+            <button type="button" class="mobile-nav-item" data-view="flags">
+                <span class="mobile-icon-wrap">
+                    <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <rect x="1" y="5" width="22" height="14" rx="7"></rect><circle cx="16" cy="12" r="3"></circle>
+                    </svg>
+                    <span class="mobile-badge" id="mobileActiveCount">0</span>
+                </span>
+                <span>Strategies</span>
+            </button>
+            <button type="button" class="mobile-nav-item" data-view="config">
+                <span class="mobile-icon-wrap">
+                    <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="12" cy="12" r="3"></circle>
+                        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+                    </svg>
+                    <span class="mobile-dot" id="mobileDirtyDot" hidden aria-label="Unsaved changes"></span>
+                </span>
+                <span>Config</span>
+            </button>
+            <button type="button" class="mobile-nav-item" data-view="inspector">
+                <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline>
+                </svg>
+                <span>JSON</span>
+            </button>
+        </nav>
+    </div>
+
+    <!-- Modal -->
+    <div class="modal-overlay" id="modalOverlay" hidden role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h2 class="modal-title" id="modalTitle">Confirm</h2>
+                <button type="button" class="icon-btn" id="modalCloseBtn" aria-label="Close">
+                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line>
+                    </svg>
+                </button>
+            </div>
+            <div class="modal-body" id="modalBody"></div>
+            <div class="modal-footer" id="modalFooter"></div>
+        </div>
+    </div>
+
+    <input type="file" id="jsonFileInput" accept="application/json,.json" hidden>
+    <div class="toast-region" id="toastRegion" role="region" aria-live="polite" aria-label="Notifications"></div>
+
+    <script src="app.js?v=20261217c" defer></script>
+</body>
+</html>

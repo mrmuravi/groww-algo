@@ -3,63 +3,148 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Groww Algo Trading — Milestone 1</title>
+    <title>Groww Algo Trading — Milestone 2</title>
     <style>
         :root {
             color-scheme: light;
-            font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
-            line-height: 1.6;
-            color: #202124;
-            background: #f7f8fa;
+            font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+            line-height: 1.65;
+            color: #0f172a;
+            background: #f1f5f9;
         }
+        * { box-sizing: border-box; }
         body {
-            max-width: 900px;
+            max-width: 980px;
             margin: 0 auto;
-            padding: 2rem 1.25rem 4rem;
+            padding: 2rem 1.25rem 4.5rem;
         }
         main {
-            padding: 2rem;
-            border: 1px solid #e1e4e8;
-            border-radius: 12px;
-            background: #fff;
+            border: 1px solid #e2e8f0;
+            border-radius: 18px;
+            background: #ffffff;
+            box-shadow: 0 12px 32px rgba(15, 23, 42, 0.06);
+            overflow: hidden;
         }
-        h1, h2 { line-height: 1.25; }
+        header {
+            padding: 2.25rem 2.5rem 2rem;
+            background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 55%, #312e81 100%);
+            color: #f8fafc;
+        }
+        header h1 {
+            margin: 0 0 0.75rem;
+            font-size: 1.9rem;
+            letter-spacing: -0.025em;
+            line-height: 1.2;
+        }
+        header p { color: #cbd5e1; margin: 0 0 1rem; }
+        header ul {
+            margin: 0;
+            padding-left: 1.25rem;
+            color: #e2e8f0;
+        }
+        header li { margin-bottom: 0.4rem; }
+        header code {
+            background: rgba(255, 255, 255, 0.14);
+            color: #f8fafc;
+            border: 1px solid rgba(255, 255, 255, 0.16);
+        }
+        section, footer {
+            padding: 1.75rem 2.5rem;
+            border-top: 1px solid #e2e8f0;
+        }
         h2 {
-            margin-top: 2.25rem;
-            padding-bottom: 0.4rem;
-            border-bottom: 1px solid #e1e4e8;
+            margin: 0 0 0.9rem;
+            font-size: 1.28rem;
+            letter-spacing: -0.015em;
+            color: #0f172a;
         }
-        code, pre { font-family: Consolas, "Courier New", monospace; }
+        h3 {
+            margin: 1.4rem 0 0.55rem;
+            font-size: 1rem;
+            color: #1e293b;
+        }
+        p { margin: 0.6rem 0; color: #334155; }
+        ul, ol { margin: 0.6rem 0; padding-left: 1.35rem; color: #334155; }
+        li { margin-bottom: 0.35rem; }
+        code, pre { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
         code {
-            padding: 0.12rem 0.3rem;
-            border-radius: 4px;
-            background: #f1f3f4;
+            font-size: 0.88em;
+            padding: 0.14rem 0.4rem;
+            border-radius: 6px;
+            background: #f1f5f9;
+            color: #3730a3;
+            border: 1px solid #e2e8f0;
         }
         pre {
             overflow-x: auto;
-            padding: 1rem;
-            border-radius: 8px;
-            background: #f1f3f4;
+            padding: 1rem 1.2rem;
+            margin: 0.85rem 0;
+            border-radius: 12px;
+            background: #0f172a;
+            color: #e2e8f0;
+            border: 1px solid #1e293b;
+            font-size: 0.88rem;
+            line-height: 1.55;
         }
-        pre code { padding: 0; background: transparent; }
-        a { color: #0759b8; }
-        @media (max-width: 600px) {
-            body { padding: 0.75rem; }
-            main { padding: 1.25rem; }
+        pre code {
+            padding: 0;
+            background: transparent;
+            color: inherit;
+            border: none;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 1rem 0;
+            font-size: 0.92rem;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        th, td {
+            text-align: left;
+            padding: 0.65rem 0.85rem;
+            border-bottom: 1px solid #e2e8f0;
+            vertical-align: top;
+        }
+        th {
+            background: #f8fafc;
+            color: #475569;
+            font-size: 0.78rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+        tr:last-child td { border-bottom: none; }
+        a { color: #4f46e5; font-weight: 500; text-decoration: none; }
+        a:hover { text-decoration: underline; }
+        footer { background: #f8fafc; }
+        kbd {
+            padding: 0.1rem 0.4rem;
+            font-size: 0.82em;
+            border-radius: 5px;
+            border: 1px solid #cbd5e1;
+            background: #fff;
+            box-shadow: 0 1px 0 #cbd5e1;
+        }
+        @media (max-width: 640px) {
+            body { padding: 0.75rem 0.5rem 2.5rem; }
+            header, section, footer { padding: 1.35rem 1.15rem; }
+            header h1 { font-size: 1.45rem; }
+            table { display: block; overflow-x: auto; }
         }
     </style>
 </head>
 <body>
 <main>
     <header>
-        <h1>Groww Algo Trading — Milestone 1</h1>
-        <p>This repository contains the initial application foundation only:</p>
+        <h1>Groww Algo Trading — Milestone 2</h1>
+        <p>Personal Groww Trading API application combining the Milestone 1 FastAPI foundation with a config-driven, paper-first <strong>Multi-Strategy Index Options Engine</strong> (starting with ORB):</p>
         <ul>
-            <li>FastAPI liveness and database-readiness endpoints.</li>
-            <li>Pydantic settings loaded from environment variables and the workspace <code>.env</code>.</li>
-            <li>SQLAlchemy engine and declarative base, with Alembic migration configuration.</li>
-            <li>An authentication-only adapter for the installed official <code>growwapi</code> SDK.</li>
-            <li>Mocked tests. No strategy, order submission, paper broker, or live-trading endpoint is implemented.</li>
+            <li>FastAPI liveness (<code>/health/live</code>), database-readiness (<code>/health/ready</code>), and read-only/paper strategy routes (<code>/strategies</code>, <code>/strategies/{id}/state</code>, <code>/strategies/{id}/simulate</code>).</li>
+            <li>Dedicated folder per strategy under <code>app/strategies/&lt;strategy_name&gt;/</code> (e.g. <code>app/strategies/orb/</code>) orchestrated via <code>app/strategies/registry.py</code> and <code>config/strategies.json</code>.</li>
+            <li>Per-strategy activation (<code>enabled</code>), target <code>index</code>, <code>lots</code> (<code>lots × Groww lot_size</code> with optional <code>lot_size_override</code>), and parameter overrides driven by settings.</li>
+            <li>Pydantic settings (<code>SecretStr</code>) with <code>ENABLE_LIVE_ORDERS=false</code> enforced by default, plus <code>growwapi==1.5.0</code> adapter supporting <code>totp</code> &amp; <code>api_key</code> auth and live F&amp;O ATM/ITM strike resolution.</li>
+            <li>Isolated per-strategy atomic state files (<code>data/&lt;strategy_id&gt;_state.json</code>) and daily CSV trade logs (<code>data/&lt;strategy_id&gt;_trades_YYYY-MM-DD.csv</code>).</li>
         </ul>
     </header>
 
@@ -127,8 +212,91 @@ ssh-keygen -t ed25519 -a 64 -f $keyPath -C "groww-vps"</code></pre>
     </section>
 
     <section>
+        <h2>Milestone 2 — Multi-Strategy Architecture &amp; Index Options ORB</h2>
+        <p>Each strategy lives in its own folder under <code>app/strategies/&lt;name&gt;/</code> (starting with <code>app/strategies/orb/</code>, based on <a href="docs/orb-strategy-blueprint.md"><code>docs/orb-strategy-blueprint.md</code></a>). Strategies are activated/deactivated and configured in <a href="config/strategies.json"><code>config/strategies.json</code></a> (path controlled by <code>STRATEGIES_CONFIG_FILE</code> in <code>.env</code>). All session clocks run strictly in <code>Asia/Kolkata</code> (IST).</p>
+
+        <h3>Strategy setup file (<code>config/strategies.json</code>)</h3>
+        <pre><code>{
+  "strategies": [
+    {
+      "id": "orb_nifty",
+      "strategy": "orb",
+      "enabled": true,
+      "index": "NIFTY",
+      "lots": 1,
+      "lot_size_override": null,
+      "strike_offset": 0,
+      "params": { "window_minutes": 15, "entry_mode": "candle_close", "sl_mode": "range" }
+    },
+    {
+      "id": "orb_banknifty",
+      "strategy": "orb",
+      "enabled": false,
+      "index": "BANKNIFTY",
+      "lots": 1,
+      "lot_size_override": null,
+      "strike_offset": 0,
+      "params": { "daily_max_loss": -3000.0 }
+    }
+  ]
+}</code></pre>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Parameter / Rule</th>
+                    <th>Default Setting</th>
+                    <th>Behavior</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>Activation &amp; Routing</td>
+                    <td><code>enabled</code>, <code>index</code>, <code>lots</code>, <code>lot_size_override</code></td>
+                    <td>Toggle strategies on/off in <code>config/strategies.json</code>. Supports <code>NIFTY</code>, <code>BANKNIFTY</code>, <code>FINNIFTY</code>, <code>MIDCPNIFTY</code>, <code>SENSEX</code> with quantity = <code>lots × (lot_size_override or Groww lot_size)</code>.</td>
+                </tr>
+                <tr>
+                    <td>Session &amp; ORB Window</td>
+                    <td><code>09:15–09:30 IST</code> (<code>15m</code>), cutoff <code>14:30 IST</code>, square-off <code>15:15 IST</code></td>
+                    <td>Locks <code>OR_HIGH</code> / <code>OR_LOW</code> after the opening range closes; blocks new entries after <code>14:30 IST</code> and forces exit at <code>15:15 IST</code>.</td>
+                </tr>
+                <tr>
+                    <td>Range Width &amp; Entry</td>
+                    <td><code>0.2%–1.5%</code> range, <code>candle_close</code> + <code>1.5x</code> volume (or <code>ltp_buffer</code>)</td>
+                    <td>Skips wide gaps / tight chop; confirms 5-min breakout with volume (auto-bypasses if spot index feed reports <code>0</code> volume) and resolves ATM/ITM <code>CE</code> or <code>PE</code>.</td>
+                </tr>
+                <tr>
+                    <td>Stop-Loss, TSL &amp; Target</td>
+                    <td>Option SL <code>20%</code> + Spot SL (<code>range</code>/<code>midpoint</code>), <code>1:1</code> TSL, <code>1:2</code> TP</td>
+                    <td>Places protective <code>SL_M</code> order after entry (simulated in paper mode), moves SL to breakeven at <code>1:1</code> R:R, and exits at <code>1:2</code> R:R or invalidation.</td>
+                </tr>
+                <tr>
+                    <td>Risk Caps &amp; Isolation</td>
+                    <td>Max <code>1 CE + 1 PE</code> (<code>2</code>/day), Max Loss <code>-2000</code> INR</td>
+                    <td>Duplicate-order lock, daily circuit breaker, and isolated per-strategy <code>data/&lt;id&gt;_state.json</code> + <code>data/&lt;id&gt;_trades_YYYY-MM-DD.csv</code> files.</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <h3>Run multi-strategy CLI (list, simulate, smoke-test)</h3>
+        <pre><code># List configured strategies, active status, index, lots, and merged params
+python -m app.services.strategy_manager --list
+
+# Full-day paper simulation (all enabled strategies, or one target ID)
+python -m app.services.strategy_manager --simulate
+python -m app.services.strategy_manager --simulate --id orb_banknifty
+
+# Verify Groww auth, live ATM CE/PE contract lookup, and market-data entitlement
+python -m app.services.strategy_manager --smoke-test
+
+# Single paper/live evaluation tick across all enabled strategies
+python -m app.services.strategy_manager --once</code></pre>
+        <p><strong>Static IPv4 &amp; Market Data Note:</strong> On dual-stack VPS hosts, enable <code>precedence ::ffff:0:0/96  100</code> in <code>/etc/gai.conf</code> so outbound Groww requests consistently use your whitelisted IPv4 address. Groww's Free Tier supports authentication, profile, instrument master (<code>get_all_instruments</code>), margins, positions, and order APIs; live <code>get_ltp</code> and <code>get_historical_candles</code> require an active Groww Market Data API subscription (or an external market-data adapter).</p>
+    </section>
+
+    <section>
         <h2>Launch the application on the VPS and test connectivity</h2>
-        <p>These steps assume an Ubuntu/Debian VPS, the repository is available to clone, and you have connected over SSH. This milestone exposes only health endpoints; it does not expose Groww or trading routes.</p>
+        <p>These steps assume an Ubuntu/Debian VPS, the repository is available to clone (for example under <code>/opt/apps/groww-algo</code>), and you have connected over SSH. The API exposes health checks plus read-only/paper ORB inspection endpoints; no live order HTTP endpoint is exposed.</p>
 
         <h3>1. Get the application code</h3>
         <p>If the project is not already on the VPS, clone it using your normal Git access (replace the placeholder with your repository URL):</p>
@@ -160,10 +328,15 @@ python -m pip install -e .</code></pre>
         <h3>5. Check the endpoints on the VPS</h3>
         <p>In a second SSH session, run:</p>
         <pre><code>curl -i http://127.0.0.1:8000/health/live
-curl -i http://127.0.0.1:8000/health/ready</code></pre>
+curl -i http://127.0.0.1:8000/health/ready
+curl -i http://127.0.0.1:8000/strategies
+curl -i http://127.0.0.1:8000/strategies/orb_nifty/state
+curl -i -X POST http://127.0.0.1:8000/strategies/orb_nifty/simulate</code></pre>
         <ul>
             <li><code>/health/live</code> should return HTTP 200 with <code>{"status":"alive"}</code>.</li>
             <li><code>/health/ready</code> returns HTTP 503 with <code>{"detail":{"status":"not_ready","dependency":"database"}}</code> while PostgreSQL is not configured or available. This is expected while database integration is skipped; use <code>/health/live</code> to verify API connectivity.</li>
+            <li><code>/strategies</code> lists all configured strategies (active/inactive, index, lots, and merged parameters).</li>
+            <li><code>/strategies/{id}/state</code> returns the persisted <code>data/&lt;id&gt;_state.json</code> snapshot, and <code>POST /strategies/{id}/simulate</code> runs an isolated offline paper simulation without calling Groww.</li>
         </ul>
 
         <h3>6. Test from your Windows computer through an SSH tunnel (optional)</h3>
@@ -203,8 +376,8 @@ python -m pip install -e ".[dev]"</code></pre>
         <h2>Launch the application</h2>
         <p>Start the API from the repository root with the virtual environment activated:</p>
         <pre><code>python -m uvicorn app.main:app --reload --host 127.0.0.1 --port 8000</code></pre>
-        <p>Interactive API documentation: <a href="http://127.0.0.1:8000/docs">http://127.0.0.1:8000/docs</a>.</p>
-        <p><code>GET /health/live</code> confirms the server responds. <code>GET /health/ready</code> checks PostgreSQL and returns HTTP 503 when the database is unavailable.</p>
+        <p>Interactive API documentation: <a href="http://127.0.0.1:8000/docs">http://127.0.0.1:8000/docs</a> · Zero-dependency Admin Portal: <a href="http://127.0.0.1:8000/admin">http://127.0.0.1:8000/admin</a> (plain HTML5/CSS3/Vanilla JS in <code>app/static/admin/</code>).</p>
+        <p><code>GET /health/live</code> confirms the server responds. <code>GET /health/ready</code> checks PostgreSQL and returns HTTP 503 when the database is unavailable. <code>GET /strategies</code>, <code>PUT /strategies</code>, <code>GET /strategies/{id}/state</code>, and <code>POST /strategies/{id}/simulate</code> power the Admin Portal and offline paper simulation.</p>
     </section>
 
     <section>
@@ -212,7 +385,9 @@ python -m pip install -e ".[dev]"</code></pre>
         <p>Install the VS Code Python extension, open this repository as the workspace, and select the <code>.venv</code> Python interpreter. Open <strong>Run and Debug</strong>, select <strong>Debug Groww Algo API</strong>, and start debugging. The launch configuration reads environment variables from <code>.env</code> and starts Uvicorn without auto-reload so breakpoints stay attached to the server process.</p>
         <p>Set breakpoints in application code and send requests to exercise the server:</p>
         <pre><code>http://127.0.0.1:8000/health/live
-http://127.0.0.1:8000/health/ready</code></pre>
+http://127.0.0.1:8000/health/ready
+http://127.0.0.1:8000/strategies
+http://127.0.0.1:8000/strategies/orb_nifty/state</code></pre>
         <p>For a manual run with auto-reload instead of the debugger:</p>
         <pre><code>uvicorn app.main:app --reload</code></pre>
     </section>
@@ -252,10 +427,10 @@ alembic history</code></pre>
     <section>
         <h2>Security and scope</h2>
         <ul>
-            <li>Keep <code>.env</code> local; <code>.gitignore</code> excludes it. Never commit or log API keys, TOTP secrets, access tokens, or database passwords.</li>
-            <li><code>ENABLE_LIVE_ORDERS</code> defaults to <code>false</code> and is not connected to any execution path in this milestone.</li>
-            <li>No live order endpoint or strategy startup behavior exists yet.</li>
-            <li>The initial Alembic revision is intentionally empty: no trading-domain schema is introduced in Milestone 1.</li>
+            <li>Keep <code>.env</code> and runtime <code>data/</code> files local; <code>.gitignore</code> excludes both. Never commit or log API keys, TOTP secrets, access tokens, or database passwords.</li>
+            <li><code>ENABLE_LIVE_ORDERS</code> defaults to <code>false</code>: <code>GrowwBrokerClient.place_option_order()</code> strictly simulates paper fills and never calls Groww's live order endpoint unless explicitly enabled.</li>
+            <li>No live order-submission HTTP endpoint is exposed on FastAPI; live execution is gated behind explicit runner startup and <code>ENABLE_LIVE_ORDERS=true</code> after paper-trading verification.</li>
+            <li>The initial Alembic revision remains empty while PostgreSQL persistence is deferred; daily state and trade logs are stored atomically per strategy in <code>data/&lt;strategy_id&gt;_state.json</code> and <code>data/&lt;strategy_id&gt;_trades_YYYY-MM-DD.csv</code>.</li>
         </ul>
     </section>
 
