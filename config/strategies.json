@@ -3,7 +3,7 @@
     {
       "id": "orb_nifty",
       "strategy": "orb",
-      "enabled": false,
+      "enabled": true,
       "index": "NIFTY",
       "exchange": "NSE",
       "product": "MIS",

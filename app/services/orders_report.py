@@ -5,6 +5,7 @@ from __future__ import annotations
 import csv
 import logging
 import time
+from dataclasses import asdict
 from datetime import datetime
 from pathlib import Path
 from typing import Any
@@ -305,7 +306,7 @@ def build_orders_and_pnl_summary(
                 "circuit_breaker_hit": state.circuit_breaker_hit,
                 "squared_off_today": state.squared_off_today,
                 "has_open_position": state.open_position is not None,
-                "opening_range": orb.to_dict() if orb is not None else None,
+                "opening_range": asdict(orb) if orb is not None else None,
             }
         )
 
